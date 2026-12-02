@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Die Familie – Mafia-Simulation</title>
+<style>
+:root{--bg:#e6ebe5;--pn:#f6f8f4;--tx:#14221b;--mu:#59675e;--ln:#c3cdc3;--ac:#8a6a14;--bd:#9b2b2b;--gd:#1f7a4a;--bt:#14221b;--bf:#e6ebe5;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1a15;--pn:#16261f;--tx:#e7e3d3;--mu:#92a096;--ln:#2a3f35;--ac:#cfa84a;--bd:#e2675a;--gd:#5cc58a;--bt:#cfa84a;--bf:#0e1a15;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1a15;--pn:#16261f;--tx:#e7e3d3;--mu:#92a096;--ln:#2a3f35;--ac:#cfa84a;--bd:#e2675a;--gd:#5cc58a;--bt:#cfa84a;--bf:#0e1a15;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+.w{max-width:960px;margin:0 auto;padding:10px 12px 100px}
+header{display:flex;justify-content:space-between;align-items:center}
+header div{display:flex;gap:6px}
+h1{font:700 23px Georgia,"Times New Roman",serif;margin:0}
+h2{font:700 17px Georgia,"Times New Roman",serif;margin:14px 0 8px}
+small{color:var(--mu);font-size:12px}
+p{margin:6px 0}
+button{font:inherit}
+button:disabled{opacity:.4;cursor:default}
+.pn{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:9px 12px;margin-top:8px}
+.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.hud div{background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:6px 8px}
+.hud b{display:block;font:700 17px Georgia,serif}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.two .pn,.rv .pn{margin-top:0}
+.bar{display:block;height:8px;background:var(--ln);border-radius:4px;overflow:hidden;margin-top:6px}
+.bar u{display:block;height:100%;background:var(--ac);transition:width .5s}
+.bar.h u{background:var(--bd)}
+.pips{display:flex;gap:4px;margin-top:8px}
+.pips i{flex:1;height:10px;border-radius:5px;background:var(--ln)}
+.pips i.on{background:var(--ac)}
+.coach{margin-top:8px;padding:9px 12px;border-radius:12px;background:var(--ac);color:var(--bf);font-weight:600}
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:8px}
+.dc{text-align:left;background:color-mix(in srgb,var(--c) 22%,var(--pn));color:var(--tx);border:1px solid var(--ln);border-left:6px solid var(--c);border-radius:12px;padding:8px 10px;cursor:pointer;display:flex;flex-direction:column;gap:1px;transition:transform .15s}
+.dc.on{outline:3px solid var(--ac);transform:scale(1.03)}
+.dc span{font-size:26px}
+.dc em{font:700 15px system-ui,sans-serif}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.b{background:var(--bt);color:var(--bf);border:0;border-radius:10px;padding:9px 12px;font:600 13px system-ui,sans-serif;cursor:pointer}
+.b.s{padding:5px 9px;font-size:12px}
+.big{padding:12px 16px;font-size:14px}
+.chip{background:var(--pn);color:var(--tx);border:1px solid var(--ln);border-radius:16px;padding:5px 10px;font-size:13px;cursor:pointer}
+.chip.on{background:var(--ac);color:var(--bf);border-color:var(--ac)}
+.rv{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.hire{text-align:left;color:var(--tx);cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.m{cursor:pointer;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.m.on{outline:2px solid var(--ac)}
+.jl{opacity:.55}
+.bad{color:var(--bd);font-weight:700}
+.ok{color:var(--gd)}.no{color:var(--bd)}
+.nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:6px;align-items:stretch;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));background:var(--pn);border-top:1px solid var(--ln);z-index:10}
+.t{flex:1;background:none;border:0;color:var(--mu);display:flex;flex-direction:column;align-items:center;cursor:pointer;padding:2px 0}
+.t span{font-size:20px}
+.t.on{color:var(--ac);font-weight:700}
+.nx{padding:0 16px;font-size:14px;background:#9b2b2b;color:#fff;border-radius:12px}
+.pulse{animation:pulse 1.1s infinite}
+@keyframes pulse{50%{transform:scale(1.04)}}
+@keyframes pop{from{transform:scale(.8);opacity:0}}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:20px;z-index:20}
+.card{width:100%;max-width:400px;text-align:center;animation:pop .25s}
+.card h2{margin-top:0}
+.vs{display:flex;align-items:center;justify-content:center;gap:14px;margin:12px 0}
+.vs b{font:700 44px Georgia,serif}
+.vs b.g{color:var(--gd)}.vs b.r{color:var(--bd)}
+#ts{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:6px;z-index:30;pointer-events:none}
+.ts{background:var(--tx);color:var(--bg);padding:8px 14px;border-radius:20px;font-weight:600;font-size:13px;max-width:92%;animation:pop .25s}
+.ts.ok{background:#1f7a4a;color:#fff}.ts.no{background:#9b2b2b;color:#fff}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="w">
+<header><h1>🎩 Die Familie</h1><div><button class="b s" onclick="intro()" aria-label="Hilfe">?</button><button class="b s" onclick="th()" aria-label="Design wechseln">◐</button></div></header>
+<div id="app"></div>
+</div>
+<nav class="nav" id="nav"></nav>
+<div class="ov" id="fx" hidden></div>
+<div id="ts"></div>
+<script>
+const $=s=>document.querySelector(s),rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),ch=a=>a[rnd(0,a.length-1)],e=n=>Math.round(n).toLocaleString('de-DE'),fm=n=>n>=1000?e(n):Math.round(n);
+const DN=[['Hafenviertel','⚓',900,3],['Altstadt','🏛️',700,2],['Casino-Meile','🎰',1400,4],['Industriegebiet','🏭',800,3],['Rotlichtviertel','🌃',1100,3],['Vorstadt','🏘️',500,1],['Flughafen','✈️',1200,4],['Univiertel','🎓',600,2]];
+const RV=[['Famiglia Bellini','#c0392b','🍝',.38,'Stolz und schnell beleidigt','„Dein Viertel gehört bald uns.“'],['Bratwa Volkov','#3a7bd5','🐻',.3,'Brutal, aber knapp bei Kasse','„Wir reden nicht. Wir kommen.“'],['Los Lobos','#2e9e5b','🐺',.22,'Leise, aber überall','„Schlaf gut, Don.“']];
+const FN=['Vito','Sal','Luca','Marco','Dimitri','Enzo','Tony','Carlo','Nico','Frankie','Boris','Ray'];
+const NN=['der Fuchs','Narbe','der Stille','Eisen','der Professor','Schlitzohr','der Bär','Glatze','Zwei-Finger','Mundharmonika'];
+const AV={Soldat:'🕴️',Buchhalter:'🧮',Anwalt:'⚖️'};
+const RO={Soldat:[1200,'Kämpft für dich'],Buchhalter:[2000,'+10 % Einnahmen'],Anwalt:[2500,'Senkt die Hitze']};
+const MS=[
+['Erobere einen neuen Bezirk',()=>own(0),3,1500,3],
+['Baue einen Bezirk auf Stufe 2 aus',()=>S.d.filter(d=>d.o==0&&d.l>1).length,1,1000,2],
+['Heuere einen fünften Mann an',()=>S.m.length,5,800,1],
+['Sammle 12.000 € in der Kasse',()=>S.cash,12000,500,5],
+['Halte 4 Bezirke gleichzeitig',()=>own(0),4,2000,4],
+['Zerschlage eine Konkurrenz-Familie',()=>S.r.filter(r=>!r.alive).length,1,3000,8],
+['Mach einen Mann zum Killer (Kampfkraft 10)',()=>Math.max(0,...S.m.map(x=>x.m)),10,1500,3]];
+const EV=[
+['👮 Ein Kommissar klopft an','Er „vergisst“ die Ermittlungen, gegen eine kleine Aufmerksamkeit.',[['Zahlen (−1.200 €)',()=>{if(S.cash>=1200){S.cash-=1200;S.heat=Math.max(0,S.heat-20);L('Die Akte verschwindet. Die Hitze sinkt.','ok')}else{S.heat+=8;L('Kein Geld, kein Deal: Die Hitze steigt.','no')}}],['Ablehnen',()=>{S.heat=Math.min(100,S.heat+8);L('Der Kommissar ermittelt weiter.','no')}]]],
+['📦 Unbewachte Lieferung','Deine Männer entdecken ein Lager ohne Wachen.',[['Zuschlagen',()=>{if(Math.random()<.6){S.cash+=3000;L('Beute: 3.000 €!','ok')}else{S.heat=Math.min(100,S.heat+12);L('Eine Falle! Die Polizei war schon da.','no')}}],['Finger weg',()=>L('Du lässt es liegen.')]]],
+['🐀 Ein Überläufer','Ein Soldat der Konkurrenz will die Seiten wechseln.',[['Aufnehmen (−800 €)',()=>{if(S.cash>=800&&S.m.length<10){S.cash-=800;const p=mk('Soldat');S.m.push(p);L(`${p.n} gehört jetzt zur Familie.`,'ok')}else L('Du kannst ihn gerade nicht brauchen.')}],['Wegschicken',()=>L('Du traust ihm nicht.')]]],
+['📰 Neugierige Journalistin','Sie schreibt über deine Geschäfte.',[['Einschüchtern',()=>{S.heat=Math.min(100,S.heat+10);S.rep+=3;L('Sie schweigt, vorerst.','ok')}],['Schmieren (−1.000 €)',()=>{if(S.cash>=1000){S.cash-=1000;S.heat=Math.max(0,S.heat-5);L('Der Artikel erscheint nie.','ok')}else{S.heat=Math.min(100,S.heat+6);L('Zu wenig Geld: Der Artikel erscheint.','no')}}]]],
+['🎉 Hochzeit in der Familie','Feiert ihr groß oder spart ihr?',[['Feiern (−1.000 €)',()=>{if(S.cash>=1000){S.cash-=1000;S.m.forEach(x=>x.l=Math.min(100,x.l+15));S.rep+=3;L('Die Familie hält zusammen.','ok')}else L('Kein Geld für ein Fest.')}],['Sparen',()=>{S.m.forEach(x=>x.l-=5);L('Die Stimmung ist mau.','no')}]]]];
+let S,uid=0,EVc;
+function toast(t,c=''){const d=document.createElement('div');d.className='ts '+c;d.textContent=t;$('#ts').append(d);setTimeout(()=>d.remove(),3200)}
+const L=(t,c='',q)=>{S.log.unshift({w:S.w,t,c});if(S.log.length>40)S.log.pop();if(c&&!q&&$('#ts').children.length<3)toast(t,c)};
+const own=o=>S.d.filter(d=>d.o==o).length;
+const act=()=>S.m.filter(x=>x.st=='ok');
+const cnt=r=>act().filter(x=>x.r==r).length;
+const inc=i=>Math.round(DN[i][2]*(.6+.4*S.d[i].l)*(1+.1*cnt('Buchhalter')));
+const col=o=>o==0?'var(--ac)':o>0?RV[o-1][1]:'var(--mu)';
+const nm=o=>o==0?'Du':o>0?RV[o-1][0]:'Frei';
+const mus=()=>act().reduce((a,x)=>a+x.m,0);
+const db=i=>{const g=S.d[i],o=g.o;return DN[i][3]*3+g.l*3+(o==0?mus()/Math.max(1,own(0)):o>0?S.r[o-1].str*.8/Math.max(1,own(o)):0)};
+const dfs=i=>db(i)+rnd(0,6);
+const tp=()=>[...S.sel].reduce((a,id)=>a+((S.m.find(x=>x.id==id)||{}).m||0),0)+S.rep/25;
+const pr=i=>{let w=0,t=tp(),d=db(i);for(let a=0;a<5;a++)for(let b=0;b<7;b++)if(t+a>=d+b)w++;return Math.round(w/.35)};
+const mk=r=>({id:++uid,n:ch(FN)+' „'+ch(NN)+'“',r,m:r=='Soldat'?rnd(5,9):rnd(1,4),k:r=='Soldat'?rnd(2,5):rnd(5,9),l:rnd(45,85),st:'ok',j:0});
+const clean=()=>{S.m=S.m.filter(x=>x.st!='dead');S.sel.forEach(id=>{if(!S.m.some(x=>x.id==id))S.sel.delete(id)})};
+const can=c=>S.ap>0&&S.cash>=c&&!S.over?'':'disabled';
+const show=h=>{const o=$('#fx');o.innerHTML=h;o.hidden=false};
+function init(){
+ S={w:1,cash:6000,rep:10,heat:10,ap:3,pk:null,tab:'map',sel:new Set(),over:null,log:[],qd:[],d:DN.map(()=>({o:-1,l:1})),m:[],r:RV.map((v,k)=>({cash:2000,str:rnd(9,11)+[0,2,-1][k],rel:0,pact:0,alive:true}))};
+ [5,7].forEach(i=>S.d[i].o=0);[0,3,4].forEach((i,k)=>S.d[i].o=k+1);
+ ['Soldat','Soldat','Buchhalter','Anwalt'].forEach(r=>S.m.push(mk(r)));
+ L('Willkommen, Don. Erobere 5 von 8 Bezirken.');
+ render();intro();
+}
+function intro(){show(`<div class="pn card"><h2>🎩 Willkommen, Don!</h2><p>Dir gehören 2 Bezirke. Dein Ziel: <b>5 von 8 Bezirken</b>, bevor dich die Polizei kriegt.</p><p style="text-align:left">① Tippe auf einen Bezirk der Karte<br>② Prüfe die Siegchance und greife an<br>③ Tippe auf „Woche ▶“, um Geld zu kassieren<br>⚠ Gewalt macht Hitze. Bei 100 % bist du dran.</p><button class="b big" onclick="nxt()">Los geht’s</button></div>`)}
+function nxt(){$('#fx').hidden=true;if(S.over)over()}
+function over(){show(`<div class="pn card"><h2>${S.over[2]?'👑':'💀'} ${S.over[0]}</h2><p>${S.over[1]}</p><p><small>Woche ${S.w}, ${own(0)} Bezirke, ${e(S.cash)} €, Respekt ${Math.round(S.rep)}</small></p><button class="b big" onclick="init()">Neues Spiel</button></div>`)}
+function ask(v){EVc=v;show(`<div class="pn card"><h2>${v[0]}</h2><p>${v[1]}</p><div class="row" style="justify-content:center">${v[2].map((o,k)=>`<button class="b big" onclick="pickEv(${k})">${o[0]}</button>`).join('')}</div></div>`)}
+function pickEv(k){$('#fx').hidden=true;EVc[2][k][1]();clean();chk();render();if(S.over)over()}
+function fight(z,a,b,win,nt){let n=0;const iv=setInterval(()=>{if(n++<10)show(`<div class="pn card"><h2>⚔ ${z}</h2><div class="vs"><b>${rnd(5,30)}</b><span>gegen</span><b>${rnd(5,30)}</b></div></div>`);else{clearInterval(iv);show(`<div class="pn card"><h2>${win?'🎉 Sieg!':'💀 Niederlage'}</h2><div class="vs"><b class="${win?'g':'r'}">${a}</b><span>gegen</span><b>${b}</b></div><p>${nt.join('<br>')}</p><button class="b big" onclick="nxt()">Weiter</button></div>`)}},80)}
+function chk(){
+ if(S.over)return;
+ if(S.heat>=100)S.over=['Verhaftet','Die Hitze war zu groß: Die Polizei nimmt dich im Morgengrauen fest.',0];
+ else if(own(0)>=5)S.over=['Pate der Stadt','Du kontrollierst '+own(0)+' von 8 Bezirken. Ohne dein Wissen fällt hier keine Entscheidung mehr.',1];
+ else if(!own(0)&&!act().length)S.over=['Vernichtet','Keine Bezirke, keine Männer: Die Familie gibt es nicht mehr.',0];
+}
+function qchk(){MS.forEach((q,i)=>{if(!S.qd[i]&&q[1]()>=q[2]){S.qd[i]=1;S.cash+=q[3];S.rep+=q[4];L(`🎯 Auftrag erfüllt: ${q[0]} (+${e(q[3])} €)`,'ok')}})}
+function sd(i){S.pk=i;if(S.d[i].o!=0&&!S.sel.size)act().filter(x=>x.r=='Soldat').forEach(x=>S.sel.add(x.id));render()}
+function tg(id){const x=S.m.find(y=>y.id==id);if(!x||x.st!='ok')return;S.sel.has(id)?S.sel.delete(id):S.sel.add(id);render()}
+function tab(t){S.tab=t;scrollTo(0,0);render()}
+function atk(i){
+ const g=S.d[i],team=[...S.sel].map(id=>S.m.find(x=>x.id==id)).filter(x=>x&&x.st=='ok');
+ if(!team.length||S.ap<1||g.o==0||S.over)return;
+ S.ap--;
+ const pw=team.reduce((a,x)=>a+x.m,0)+rnd(0,4)+S.rep/25,df=dfs(i),was=g.o,z=DN[i][0],nt=[],win=pw>=df;
+ S.heat=Math.min(100,S.heat+8);
+ if(was>0)S.r[was-1].pact=0;
+ if(win){
+  g.o=0;g.l=Math.max(1,g.l-1);S.rep+=4;
+  if(was>0){S.r[was-1].rel-=25;S.r[was-1].str=Math.max(1,S.r[was-1].str-2)}
+  nt.push(was>0?`${z} gehört jetzt dir, ${nm(was)} ist verdrängt.`:`${z} gehört jetzt dir.`);
+  team.forEach(x=>{if(Math.random()<.15){x.st='dead';nt.push(`✝ ${x.n} fiel im Kampf.`)}else if(x.m<12){x.m++;nt.push(`⭐ ${x.n} wird stärker (💪${x.m}).`)}});
+ }else{
+  S.rep=Math.max(0,S.rep-3);nt.push('Der Angriff scheitert.');
+  team.forEach(x=>{const q=Math.random();if(q<.3){x.st='dead';nt.push(`✝ ${x.n} ist tot.`)}else if(q<.6){x.st='jail';x.j=rnd(2,3);nt.push(`🚔 ${x.n} wurde verhaftet.`)}});
+ }
+ L(nt[0],win?'ok':'no',1);
+ S.sel.clear();clean();chk();render();fight(z,Math.round(pw),Math.round(df),win,nt);
+}
+function up(i){const g=S.d[i],c=1500*g.l;if(g.o!=0||g.l>=3||S.ap<1||S.cash<c||S.over)return;S.ap--;S.cash-=c;g.l++;S.heat=Math.min(100,S.heat+3);L(`${DN[i][0]} ausgebaut (Stufe ${g.l}).`,'ok');render()}
+function hire(r){const c=RO[r][0];if(S.ap<1||S.cash<c||S.m.length>=10||S.over)return;S.ap--;S.cash-=c;const p=mk(r);S.m.push(p);L(`${p.n} (${r}) ist jetzt dabei.`,'ok');render()}
+function bribe(){if(S.ap<1||S.cash<1500||S.over)return;S.ap--;S.cash-=1500;S.heat=Math.max(0,S.heat-22);L('Ein Beamter „verliert“ ein paar Akten. Die Hitze sinkt.','ok');render()}
+function bonus(id){const x=S.m.find(y=>y.id==id);if(!x||S.cash<500||S.over)return;S.cash-=500;x.l=Math.min(100,x.l+15);render()}
+function dip(k,t){
+ const r=S.r[k],c=t=='p'?2000:t=='a'?1500:0,N=RV[k][0];
+ if(!r.alive||S.ap<1||S.cash<c||S.over)return;
+ S.ap--;S.cash-=c;
+ if(t=='p'){if(r.rel>-50||Math.random()<.4){r.pact=6;r.rel=Math.min(100,r.rel+20);L(`Friedenspakt mit ${N} für 6 Wochen.`,'ok')}else L(`${N} lacht über dein Angebot, das Geld ist weg.`,'no')}
+ else if(t=='a'){const d=rnd(2,3);r.str=Math.max(1,r.str-d);r.rel-=30;r.pact=0;S.heat=Math.min(100,S.heat+6);S.rep+=2;L(`Anschlag auf ${N}: ${d} Männer weniger.`,'ok')}
+ else if(S.rep/3+rnd(0,12)>r.str){const g=rnd(1000,2500);S.cash+=g;r.cash=Math.max(0,r.cash-g);r.rel-=15;L(`${N} zahlt ${e(g)} € Tribut.`,'ok')}
+ else{r.rel-=25;L(`${N} verweigert den Tribut, die Spannung steigt.`,'no')}
+ render();
+}
+function end(){
+ if(S.over)return;
+ let g=0;S.d.forEach((d,i)=>{if(d.o==0)g+=inc(i)});
+ const wage=150*S.m.length;
+ S.cash+=g-wage;
+ L(`Woche ${S.w}: +${e(g)} € Einnahmen, −${e(wage)} € Gehälter.`,g>wage?'ok':'no');
+ if(S.cash<0){S.cash=0;S.m.forEach(x=>x.l-=12);L('Gehälter nicht voll bezahlt: Die Loyalität sinkt!','no')}
+ const lw=cnt('Anwalt');
+ S.heat=Math.max(0,Math.min(100,S.heat+own(0)*1.5-3-lw*2));
+ S.m.forEach(x=>{
+  if(x.st=='jail'){x.j-=lw?2:1;x.l-=3;if(x.j<=0){x.st='ok';L(`${x.n} ist wieder frei.`,'ok')}}
+  x.l=Math.min(100,x.l+rnd(-2,1)+(S.heat>70?-3:0)+(S.cash>3000?1:0));
+  if(x.l<25&&Math.random()<.4){x.st='dead';S.heat=Math.min(100,S.heat+18);L(`${x.n} hat gesungen! Verrat, die Polizei ist im Bilde.`,'no')}
+ });
+ clean();
+ if(S.heat>=55&&Math.random()<(S.heat-45)/110){
+  const a=act(),x=a.length?ch(a):null,lo=Math.round(S.cash*rnd(10,25)/100);
+  if(x){x.st='jail';x.j=rnd(2,4)}
+  S.cash-=lo;S.heat=Math.max(0,S.heat-12);
+  L(`Razzia!${x?' '+x.n+' verhaftet,':''} ${e(lo)} € beschlagnahmt.`,'no');
+ }
+ S.r.forEach((r,k)=>{
+  const o=k+1;if(!r.alive)return;
+  r.cash+=own(o)*650+rnd(0,400);
+  if(r.cash>1800){r.cash-=1500;r.str++}
+  if(r.pact>0){r.pact--;r.rel=Math.min(100,r.rel+3);return}
+  if(Math.random()<Math.min(.8,RV[k][3]-r.rel/250)){
+   const pool=S.d.map((d,i)=>i).filter(i=>S.d[i].o!=o);
+   if(!pool.length)return;
+   const i=ch(pool),d=S.d[i],was=d.o,a=4+r.str*.8+rnd(0,6),f=dfs(i);
+   if(a>f){
+    d.o=o;d.l=Math.max(1,d.l-1);r.str=Math.max(1,r.str-1);
+    if(was==0){S.rep=Math.max(0,S.rep-3);L(`${RV[k][0]} übernimmt ${DN[i][0]} von dir! ${RV[k][5]}`,'no')}
+    else if(was>0){S.r[was-1].str=Math.max(1,S.r[was-1].str-2);L(`${RV[k][0]} nimmt ${RV[was-1][0]} den Bezirk ${DN[i][0]} ab.`)}
+    else L(`${RV[k][0]} expandiert nach ${DN[i][0]}.`);
+   }else{
+    r.str=Math.max(1,r.str-2);
+    if(was==0){S.rep+=2;L(`Angriff von ${RV[k][0]} auf ${DN[i][0]} abgewehrt!`,'ok')}
+   }
+  }
+ });
+ S.r.forEach((r,k)=>{if(r.alive&&!own(k+1)){r.alive=false;S.rep+=8;L(`${RV[k][0]} ist zerschlagen!`,'ok')}});
+ S.w++;S.ap=3;clean();chk();render();
+ if(S.over)over();else if(Math.random()<.4)ask(ch(EV));
+}
+function th(){const d=document.documentElement,dk=d.dataset.theme?d.dataset.theme=='dark':matchMedia('(prefers-color-scheme:dark)').matches;d.dataset.theme=dk?'light':'dark'}
+const pips=()=>`<div class="pips">${[1,2,3,4,5].map(n=>`<i class="${own(0)>=n?'on':''}"></i>`).join('')}</div>`;
+const qbar=(q,i)=>{const c=q[1](),d=S.qd[i];return `<div class="pn${d?' jl':''}"><b>${d?'✅':'🎯'} ${q[0]}</b><br><small>${d?'Erledigt':fm(Math.min(c,q[2]))+' von '+fm(q[2])+', Belohnung +'+e(q[3])+' €'}</small><i class="bar"><u style="width:${d?100:Math.min(100,100*c/q[2])}%"></u></i></div>`};
+const hud=()=>{const a=MS.findIndex((q,i)=>!S.qd[i]);return `<div class="hud"><div><small>Woche</small><b>${S.w}</b></div><div><small>Geld</small><b>${e(S.cash)} €</b></div><div><small>Respekt</small><b>${Math.round(S.rep)}</b></div><div><small>Züge</small><b>${'●'.repeat(S.ap)}${'○'.repeat(3-S.ap)}</b></div></div>
+<div class="two"><div class="pn"><b>👑 Pate werden</b><br><small>${own(0)} von 5 Bezirken</small>${pips()}</div><div class="pn"><b>🚔 Hitze ${Math.round(S.heat)} %</b><br><small>Bei 100 % bist du dran</small><i class="bar h"><u style="width:${S.heat}%"></u></i></div></div>${a>=0?qbar(MS[a],a):''}`};
+const coach=()=>{const g=S.d[S.pk]||{};const t=S.ap<1?'Keine Züge mehr. Tippe unten auf „Woche ▶“, um Geld zu kassieren.':S.heat>=70?'⚠ Die Polizei ist dir dicht auf den Fersen. Bestich Beamte oder halte dich zurück!':S.pk==null?'Tippe auf einen Bezirk der Karte. Freie Bezirke sind leicht zu erobern.':g.o==0?'Das ist dein Bezirk. Mit „Ausbauen“ verdienst du hier mehr.':'Prüfe die Siegchance, dann greif an. Oder heuere erst Männer an.';return `<div class="coach${S.ap<1?' pulse':''}">${t}</div>`};
+const tMap=()=>{const i=S.pk,g=S.d[i],n=S.sel.size;return `<div class="map">${S.d.map((d,j)=>{const p=d.o!=0&&n?pr(j):-1;return `<button class="dc${i===j?' on':''}" style="--c:${col(d.o)}" onclick="sd(${j})"><span>${DN[j][1]}</span><b>${DN[j][0]}</b><small>${nm(d.o)} ${'★'.repeat(d.l)}</small>${d.o==0?`<small>+${e(inc(j))} €/Woche</small>`:p>=0?`<em style="color:${p>=60?'var(--gd)':p>=35?'var(--ac)':'var(--bd)'}">⚔ ${p} %</em>`:`<small>Wert ca. ${e(DN[j][2])} €</small>`}</button>`}).join('')}</div>
+<div class="pn">${g?`<b>${DN[i][1]} ${DN[i][0]}</b> <small>${nm(g.o)}, Stufe ${g.l}</small><br>${g.o==0?`<small>Bringt dir +${e(inc(i))} € pro Woche.</small>`:`<small>Verteidigung etwa ${Math.round(db(i)+3)}, dein Trupp ${Math.round(tp())}: Siegchance <b>${pr(i)} %</b></small><div class="row">${act().map(x=>`<button class="chip${S.sel.has(x.id)?' on':''}" onclick="tg(${x.id})">${AV[x.r]} ${x.n.split(' ')[0]} 💪${x.m}</button>`).join('')}</div>`}
+<div class="row">${g.o==0?`<button class="b big" onclick="up(${i})" ${g.l<3?can(1500*g.l):'disabled'}>⬆ Ausbauen (${e(1500*g.l)} €)</button>`:`<button class="b big" onclick="atk(${i})" ${n?can(0):'disabled'}>⚔ Angreifen mit ${n} Mann</button>`}<button class="b big" onclick="bribe()" ${can(1500)}>💼 Bestechen (1.500 €)</button></div>`:'<small>Tippe oben einen Bezirk an.</small>'}</div>
+<h2>Letzte Ereignisse</h2><div class="pn">${S.log.slice(0,4).map(l=>`<div class="${l.c}"><small>W${l.w}</small> ${l.t}</div>`).join('')}</div>`};
+const tFam=()=>`<h2>Anheuern</h2><div class="rv">${Object.keys(RO).map(r=>`<button class="pn hire" onclick="hire('${r}')" ${S.m.length<10?can(RO[r][0]):'disabled'}><b>${AV[r]} ${r}</b><small>${RO[r][1]}</small><b>${e(RO[r][0])} €</b></button>`).join('')}</div>
+<h2>Deine Familie <small>${S.m.length} von 10, Gehalt 150 € pro Kopf und Woche</small></h2><div class="rv">${S.m.map(x=>`<div class="pn m${S.sel.has(x.id)?' on':''}${x.st=='ok'?'':' jl'}" onclick="tg(${x.id})"><b>${AV[x.r]} ${x.n}</b><small>${x.r}${x.st=='jail'?', im Knast: noch '+x.j+' Wo.':S.sel.has(x.id)?', im Angriffstrupp':''}</small><div>💪 ${x.m} 🧠 ${x.k} <span class="${x.l<35?'bad':''}">🤝 ${Math.round(x.l)}</span></div><button class="b s" onclick="event.stopPropagation();bonus(${x.id})" ${S.cash>=500?'':'disabled'}>Bonus 500 €: Loyalität +15</button></div>`).join('')}</div><p><small>💪 Kampfkraft, 🧠 Köpfchen, 🤝 Loyalität. Unter 25 droht Verrat. Tippe einen Mann an, um ihn in den Angriffstrupp zu holen.</small></p>`;
+const tRiv=()=>`<h2>Die Konkurrenz</h2><div class="rv">${S.r.map((r,k)=>`<div class="pn" style="border-left:6px solid ${RV[k][1]}"><b>${RV[k][2]} ${RV[k][0]}</b><br><small>${RV[k][4]}</small>${r.alive?`<br><small>${own(k+1)} Bezirke, Stärke ${r.str}, ${r.pact?'Friedenspakt ('+r.pact+' Wo.)':r.rel<-40?'im Krieg mit dir':r.rel<0?'angespannt':'ruhig'}</small><i class="bar"><u style="width:${Math.min(100,r.str*5)}%;background:${RV[k][1]}"></u></i><p><small>${RV[k][5]}</small></p><div class="row"><button class="b s" onclick="dip(${k},'p')" ${can(2000)}>🤝 Pakt 2.000 €</button><button class="b s" onclick="dip(${k},'a')" ${can(1500)}>💣 Anschlag 1.500 €</button><button class="b s" onclick="dip(${k},'t')" ${can(0)}>💰 Tribut</button></div>`:'<br><b>☠ Zerschlagen</b>'}</div>`).join('')}</div><p><small>Pakt: 6 Wochen Ruhe. Anschlag: schwächt sie. Tribut: bringt Geld, wenn dein Respekt hoch genug ist.</small></p>`;
+const tGoal=()=>`<h2>Hauptziel</h2><div class="pn"><b>👑 Pate der Stadt</b><br><small>Halte 5 von 8 Bezirken.</small>${pips()}</div><h2>Aufträge</h2>${MS.map(qbar).join('')}`;
+function render(){
+ qchk();
+ $('#app').innerHTML=hud()+coach()+{map:tMap,fam:tFam,riv:tRiv,goal:tGoal}[S.tab]();
+ $('#nav').innerHTML=[['map','🗺️','Karte'],['fam','🕴️','Familie'],['riv','⚔️','Rivalen'],['goal','🎯','Ziele']].map(t=>`<button class="t${S.tab==t[0]?' on':''}" onclick="tab('${t[0]}')"><span>${t[1]}</span><small>${t[2]}</small></button>`).join('')+`<button class="b nx${S.ap<1?' pulse':''}" onclick="end()">Woche ▶</button>`;
+}
+init();
+</script>
+</body>
+</html>
